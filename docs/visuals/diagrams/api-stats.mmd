@@ -1,0 +1,13 @@
+sequenceDiagram
+    box rgb(241,243,244) HTTP
+    participant Client as EngineClient
+    participant API as FastAPI server
+    end
+    box rgb(232,240,254) Compute
+    participant Cache as LatentKVCache
+    end
+
+    Client->>API: GET /cache/stats
+    API->>Cache: tokens_cached, bytes_per_token
+    API->>API: ratio = (2·n_h·dh) / (dc + dh_R)
+    API-->>Client: {tokens_cached, bytes_per_token,<br/>mha_bytes_per_token, compression_ratio}

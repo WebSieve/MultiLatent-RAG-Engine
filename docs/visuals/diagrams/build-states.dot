@@ -1,0 +1,34 @@
+// 02c — Artifact states: debugging mental model (Graphviz source).
+// Render: dot -Tsvg build-states.dot -o ../rendered/build-states.svg
+// Circles = states; red = failure state; green = goal state.
+
+digraph build_states {
+  fontname = "Arial";
+  rankdir = LR;
+  splines = ortho;
+  concentrate = false;
+  nodesep = 1.0;
+  ranksep = 1.4;
+  pad = 0.4;
+  node [shape = circle, style = filled, fontname = "Arial", fontsize = 12, fillcolor = "#E8F0FE", color = "#1A73E8", penwidth = 2];
+  edge [penwidth = 2, arrowsize = 0.9, fontname = "Arial", fontsize = 11];
+
+  start [shape = point, width = 0.15, color = "#1A73E8"];
+  Edited [label = "Edited\n(save lib.rs)"];
+  WheelBuilt [label = "WheelBuilt\n(build OK)"];
+  CompileError [label = "CompileError\n(rustc error)", fillcolor = "#FCE8E6", color = "#D93025"];
+  Installed [label = "Installed\n(_core.so in src/)"];
+  Importable [label = "Importable\n(import succeeds)", fillcolor = "#E6F4EA", color = "#188038"];
+  Stale [label = "Stale\n(edited again\nwithout rebuild)", fillcolor = "#FEF7E0", color = "#E8710A"];
+  done [shape = doublecircle, label = "", width = 0.3, color = "#188038"];
+
+  start -> Edited;
+  Edited -> WheelBuilt [xlabel = "maturin build OK", color = "#188038"];
+  Edited -> CompileError [xlabel = "rustc error", color = "#D93025", penwidth = 2.5];
+  CompileError -> Edited [xlabel = "read it, fix, retry", color = "#1A73E8", minlen = 2];
+  WheelBuilt -> Installed [xlabel = "_core.so copied", color = "#9334E6", minlen = 2];
+  Installed -> Importable [xlabel = "import succeeds", color = "#188038", penwidth = 2.5, minlen = 2];
+  Installed -> Stale [xlabel = "edited lib.rs again", style = dashed, color = "#E8710A", penwidth = 2];
+  Stale -> Edited [color = "#1A73E8"];
+  Importable -> done [color = "#188038"];
+}

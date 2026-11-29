@@ -1,0 +1,75 @@
+// 04b — Decoupled RoPE side-channel (Graphviz source).
+// Render: dot -Tsvg rope-sidechannel.dot -o ../rendered/rope-sidechannel.svg
+// Blue = query path. Orange = key path. Purple = concat + attention.
+
+digraph rope_side {
+  fontname = "Arial";
+  label = "per head: 64 content dims + 64 RoPE dims = 128";
+  labelloc = t;
+  fontsize = 15;
+  rankdir = LR;
+  splines = ortho;
+  concentrate = false;
+  nodesep = 0.55;
+  ranksep = 0.9;
+  pad = 0.4;
+  node [shape = box, style = "rounded,filled", fontname = "Arial", fontsize = 12];
+  edge [penwidth = 2, arrowsize = 0.9, fontname = "Arial", fontsize = 11];
+
+  subgraph cluster_q {
+    label = "query path";
+    fontsize = 16;
+    style = "rounded,filled";
+    fillcolor = "#E8F0FE";
+    color = "#1A73E8";
+    margin = 14;
+    CQ2 [label = "c_Q [512]", fillcolor = "#E8F0FE", color = "#1A73E8"];
+    WQR [label = "W_QR [512 x 512]\n8 heads x 64 R-dims", fillcolor = "#E8F0FE", color = "#1A73E8"];
+    QR [label = "q_R raw [512]", fillcolor = "#E8F0FE", color = "#1A73E8"];
+    ROPEQ [label = "RoPE at pos m", fillcolor = "#E8F0FE", color = "#1A73E8"];
+    QRF [label = "q_R(m) [512]", fillcolor = "#E8F0FE", color = "#1A73E8"];
+    WUQ [label = "W_UQ content slice\n8 heads x 64 C-dims", fillcolor = "#E8F0FE", color = "#1A73E8"];
+    QCF [label = "q_C [512] (no RoPE)", fillcolor = "#E8F0FE", color = "#1A73E8"];
+  }
+
+  subgraph cluster_k {
+    label = "key path";
+    fontsize = 16;
+    style = "rounded,filled";
+    fillcolor = "#FFF3E6";
+    color = "#E87500";
+    margin = 14;
+    H2 [label = "h_t [1024]", fillcolor = "#FFF3E6", color = "#E87500"];
+    WKR [label = "W_KR [64 x 1024]", fillcolor = "#FFF3E6", color = "#E87500"];
+    KR [label = "k_R raw [64]", fillcolor = "#FFF3E6", color = "#E87500"];
+    ROPEK [label = "RoPE at pos n", fillcolor = "#FFF3E6", color = "#E87500"];
+    KRF [label = "k_R(n) [64]\nCACHED per token", fillcolor = "#FFF3E6", color = "#E87500", penwidth = 3];
+    WDKV [label = "W_DKV -> c_KV [256]\nCACHED per token", fillcolor = "#FFF3E6", color = "#E87500", penwidth = 3];
+    WUKC [label = "W_UK content slice", fillcolor = "#FFF3E6", color = "#E87500"];
+    KCF [label = "k_C (no RoPE)", fillcolor = "#FFF3E6", color = "#E87500"];
+  }
+
+  CONCAT [label = "concat per head:\n[q_C 64 | q_R 64] = 128", fillcolor = "#F3E8FD", color = "#9334E6"];
+  CONCATK [label = "concat per head:\n[k_C 64 | k_R 64] = 128", fillcolor = "#F3E8FD", color = "#9334E6"];
+  ATTN [label = "attention scores\ncontent + position terms", fillcolor = "#F3E8FD", color = "#9334E6", penwidth = 3];
+
+  CQ2 -> WQR [color = "#1A73E8"];
+  WQR -> QR [color = "#1A73E8"];
+  QR -> ROPEQ [color = "#1A73E8"];
+  ROPEQ -> QRF [color = "#1A73E8", penwidth = 2.5];
+  CQ2 -> WUQ [color = "#1A73E8"];
+  WUQ -> QCF [color = "#1A73E8"];
+  H2 -> WKR [color = "#E87500"];
+  WKR -> KR [color = "#E87500"];
+  KR -> ROPEK [color = "#E87500"];
+  ROPEK -> KRF [color = "#E87500", penwidth = 2.5];
+  H2 -> WDKV [color = "#E87500"];
+  WDKV -> WUKC [color = "#E87500"];
+  WUKC -> KCF [color = "#E87500"];
+  QCF -> CONCAT [color = "#9334E6", penwidth = 2.5];
+  QRF -> CONCAT [color = "#9334E6", penwidth = 2.5];
+  KCF -> CONCATK [color = "#9334E6", penwidth = 2.5];
+  KRF -> CONCATK [color = "#9334E6", penwidth = 2.5];
+  CONCAT -> ATTN [color = "#9334E6", penwidth = 2.5];
+  CONCATK -> ATTN [color = "#9334E6", penwidth = 2.5];
+}

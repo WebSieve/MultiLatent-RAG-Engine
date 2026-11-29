@@ -1,0 +1,20 @@
+// 05c — YaRN temperature: attention rescaling (Graphviz source).
+// Render: dot -Tsvg yarn-temperature.dot -o ../rendered/yarn-temperature.svg
+
+digraph yarn_temp {
+  fontname = "Arial";
+  rankdir = LR;
+  splines = ortho;
+  concentrate = false;
+  nodesep = 0.7;
+  ranksep = 1.0;
+  pad = 0.4;
+  node [shape = box, style = "rounded,filled", fontname = "Arial", fontsize = 13, fillcolor = "#F3E8FD", color = "#9334E6"];
+  edge [penwidth = 2.5, arrowsize = 0.9, color = "#9334E6", fontname = "Arial", fontsize = 11];
+
+  S [label = "scale s"];
+  F [label = "√(1/t)\n= 0.1·ln(s) + 1"];
+  QK [label = "multiply q and k by this factor\nequals dividing logits by t"];
+
+  S -> F -> QK;
+}

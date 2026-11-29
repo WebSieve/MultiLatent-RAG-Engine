@@ -1,0 +1,127 @@
+// Overall project-structure map — MultiLatent-RAG-Engine (Graphviz source).
+// Render: dot -Tsvg project-map.dot -o ../rendered/project-map.svg
+// Design: 5 bands stacked top to bottom; every edge flows downward or
+// horizontally. rank=same keeps each band on one rank; invisible edges pin
+// band order (ROW1 -> ROW2 -> ROW3 -> ROW4 -> ROW5) and left-right node order.
+
+digraph project_map {
+  fontname = "Arial";
+  rankdir = TB;
+  newrank = true;
+  compound = true;
+  concentrate = false;
+  splines = ortho;
+  nodesep = 0.55;
+  ranksep = 0.85;
+  node [shape = box, style = "rounded,filled", fontname = "Arial", fontsize = 13];
+  edge [color = "#444444", arrowsize = 0.8, fontname = "Arial", fontsize = 11];
+
+  // ---- Band 1: toolchain configs (guide-owned) ----
+  subgraph cluster_row1 {
+    label = "1. Toolchain configs (guide-owned)";
+    fontsize = 17;
+    style = "rounded,filled";
+    fillcolor = "#F3E8FD";
+    color = "#9334E6";
+    P1 [label = "pyproject.toml\nmaturin backend, deps", fillcolor = "#F3E8FD", color = "#9334E6"];
+    P2 [label = "Cargo.toml (root)\nworkspace", fillcolor = "#F3E8FD", color = "#9334E6"];
+    P3 [label = "Makefile\nsync, develop, test, bench", fillcolor = "#F3E8FD", color = "#9334E6"];
+    P4 [label = "rust-toolchain.toml\nstable channel", fillcolor = "#F3E8FD", color = "#9334E6"];
+  }
+
+  // ---- Band 2: build chain ----
+  subgraph cluster_row2 {
+    label = "2. Build chain: Rust compiles into an importable Python module";
+    fontsize = 17;
+    style = "rounded,filled";
+    fillcolor = "#FFF3E6";
+    color = "#E87500";
+    R1 [label = "crates/multilatent_core\nCargo.toml", fillcolor = "#FFF3E6", color = "#E87500"];
+    R2 [label = "src/lib.rs\nprojections, rope, yarn, sdpa", fillcolor = "#FFF3E6", color = "#E87500"];
+    R3 [label = "target/wheels/*.whl\nmaturin output", fillcolor = "#F3E8FD", color = "#9334E6"];
+  }
+
+  // ---- Band 3: Python package ----
+  subgraph cluster_row3 {
+    label = "3. Python package (src/multilatent_rag_engine)";
+    fontsize = 17;
+    style = "rounded,filled";
+    fillcolor = "#E8F0FE";
+    color = "#1A73E8";
+    M1 [label = "config.py\nMlaConfig + YarnConfig", fillcolor = "#E8F0FE", color = "#1A73E8"];
+    M2 [label = "rope.py\nNumPy YaRN reference", fillcolor = "#E8F0FE", color = "#1A73E8"];
+    M3 [label = "core_loader.py\nimports _core", fillcolor = "#E8F0FE", color = "#1A73E8"];
+    R4 [label = "_core.so\ncompiled Rust module", fillcolor = "#FFF3E6", color = "#E87500"];
+    M4 [label = "cache.py\nLatentKVCache", fillcolor = "#E8F0FE", color = "#1A73E8"];
+    M5 [label = "engine.py\nprefill + step loop", fillcolor = "#E8F0FE", color = "#1A73E8"];
+    M6 [label = "server.py\nFastAPI routes", fillcolor = "#E8F0FE", color = "#1A73E8"];
+    M7 [label = "client.py\nhttpx wrapper", fillcolor = "#E8F0FE", color = "#1A73E8"];
+    M8 [label = "bench/memory_bench.py\nMHA vs MLA proof", fillcolor = "#E8F0FE", color = "#1A73E8"];
+  }
+
+  // ---- Band 4: verification ----
+  subgraph cluster_row4 {
+    label = "4. Verification: tests + scripts";
+    fontsize = 17;
+    style = "rounded,filled";
+    fillcolor = "#E6F4EA";
+    color = "#188038";
+    T1 [label = "test_mla_math.py\nparity rope vs lib", fillcolor = "#E6F4EA", color = "#188038"];
+    T2 [label = "test_yarn_ramp.py\nramp zones", fillcolor = "#E6F4EA", color = "#188038"];
+    T3 [label = "test_cache.py\nbyte math", fillcolor = "#E6F4EA", color = "#188038"];
+    T4 [label = "test_api.py\nround trip", fillcolor = "#E6F4EA", color = "#188038"];
+    T5 [label = "scripts/verify_memory.py\n6.4x proof", fillcolor = "#E6F4EA", color = "#188038"];
+  }
+
+  // ---- Band 5: learning aids ----
+  subgraph cluster_row5 {
+    label = "5. Learning aids";
+    fontsize = 17;
+    style = "rounded,filled";
+    fillcolor = "#F1F3F4";
+    color = "#5F6368";
+    D1 [label = "docs/visuals/\nguides, sources, SVG", fillcolor = "#F1F3F4", color = "#5F6368"];
+  }
+
+  // ---- One rank per band ----
+  { rank = same; P1; P2; P3; P4; }
+  { rank = same; R1; R2; R3; }
+  { rank = same; M1; M2; M3; R4; M4; M5; M6; M7; M8; }
+  { rank = same; T1; T2; T3; T4; T5; }
+
+  // ---- Left-to-right order inside bands (invisible) ----
+  edge [style = invis];
+  P1 -> P2 -> P3 -> P4;
+  R1 -> R2 -> R3;
+  M1 -> M2 -> M3 -> R4 -> M4 -> M5 -> M6 -> M7 -> M8;
+  T1 -> T2 -> T3 -> T4 -> T5;
+
+  // ---- Band stacking (invisible) ----
+  P4 -> R1;
+  R3 -> M1;
+  M8 -> T1;
+  T5 -> D1;
+
+  // ---- Real edges ----
+  edge [style = solid];
+  R1 -> R2;
+  R2 -> R3;
+  R3 -> R4 [color = "#9334E6"];
+  P1 -> R3 [style = dashed, color = "#9334E6"];
+  M1 -> M4;
+  M2 -> M5;
+  M3 -> R4;
+  M4 -> M5;
+  M4 -> M8;
+  M5 -> M6;
+  M5 -> M8;
+  M6 -> M7;
+  M5 -> R4 [color = "#E87500", penwidth = 2.5];
+  M2 -> T1 [style = dashed, color = "#188038"];
+  M2 -> T2 [style = dashed, color = "#188038"];
+  M4 -> T3 [style = dashed, color = "#188038"];
+  M4 -> T5 [style = dashed, color = "#188038"];
+  M5 -> T5 [style = dashed, color = "#188038"];
+  M6 -> T4 [style = dashed, color = "#188038"];
+  R2 -> T1 [style = dashed, color = "#188038"];
+}

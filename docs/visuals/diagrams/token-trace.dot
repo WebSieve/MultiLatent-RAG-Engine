@@ -1,0 +1,121 @@
+// Token-trace: generating token #4 with 3 tokens cached (Graphviz source).
+// Render: dot -Tsvg token-trace.dot -o ../rendered/token-trace.svg
+// Demo dims. Every edge flows downward or horizontal. Green = cached tables.
+// Gray dashed = discarded (the transient rule, made visible).
+
+digraph token_trace {
+  fontname = "Arial";
+  newrank = true;
+  label = "one decode step: token #4 arrives, 3 tokens cached (demo dims)";
+  labelloc = t;
+  fontsize = 16;
+  rankdir = TB;
+  splines = ortho;
+  concentrate = false;
+  nodesep = 0.6;
+  ranksep = 0.9;
+  pad = 0.4;
+  node [shape = box, style = "rounded,filled", fontname = "Arial", fontsize = 13];
+  edge [penwidth = 2, arrowsize = 0.9, color = "#1A73E8", fontname = "Arial", fontsize = 11];
+
+  subgraph cluster_arrive {
+    label = "1. arrival: one new hidden state, tables hold 3 rows";
+    fontsize = 15;
+    style = "rounded,filled";
+    fillcolor = "#F1F3F4";
+    color = "#5F6368";
+    margin = 14;
+    H [label = "h_4 [1024]\nnew token hidden state", fillcolor = "#F1F3F4", color = "#5F6368"];
+  }
+
+  subgraph cluster_compress {
+    label = "2. compress the newcomer (transient except where noted)";
+    fontsize = 15;
+    style = "rounded,filled";
+    fillcolor = "#E8F0FE";
+    color = "#1A73E8";
+    margin = 14;
+    DKV [label = "W_DKV [256 x 1024]\ndown-project", fillcolor = "#E8F0FE", color = "#1A73E8"];
+    CKV [label = "c_KV [256]\ncontent essence", fillcolor = "#E8F0FE", color = "#1A73E8"];
+    WKR [label = "W_KR [64 x 1024]\n+ RoPE at pos 3", fillcolor = "#E8F0FE", color = "#1A73E8"];
+    KRN [label = "k_R [64]\npositional fingerprint", fillcolor = "#E8F0FE", color = "#1A73E8"];
+    WDQ [label = "W_DQ [512 x 1024]\nquery latent", fillcolor = "#E8F0FE", color = "#1A73E8"];
+    CQ [label = "c_Q [512]\nheld in hand only", fillcolor = "#E8F0FE", color = "#1A73E8"];
+  }
+
+  subgraph cluster_cache {
+    label = "3. the two tables (this IS the KV cache)";
+    fontsize = 15;
+    style = "rounded,filled";
+    fillcolor = "#E6F4EA";
+    color = "#188038";
+    margin = 14;
+    CTAB [label = "c table [T x 256]\nlatent rows, append-only", fillcolor = "#E6F4EA", color = "#188038"];
+    KRTAB [label = "k_R table [T x 64]\none shared key per token", fillcolor = "#E6F4EA", color = "#188038"];
+    GONE [label = "c_Q discarded\nqueries die with the step", fillcolor = "#F1F3F4", color = "#5F6368"];
+  }
+
+  subgraph cluster_attend {
+    label = "4. query this token, attend over all 4 rows";
+    fontsize = 15;
+    style = "rounded,filled";
+    fillcolor = "#FFF3E6";
+    color = "#E87500";
+    margin = 14;
+    QC [label = "W_UQ: q_C [8 x 64]\ncontent questions", fillcolor = "#FFF3E6", color = "#E87500"];
+    QR [label = "W_QR + RoPE(3)\nq_R [8 x 64]", fillcolor = "#FFF3E6", color = "#E87500"];
+    UK [label = "W_UK: rebuild K\n[4 x 8 x 64] from c", fillcolor = "#FFF3E6", color = "#E87500"];
+    UV [label = "W_UV: rebuild V\n[4 x 8 x 64] from c", fillcolor = "#FFF3E6", color = "#E87500"];
+    SCO [label = "scores -> softmax\n[4] weights per head", fillcolor = "#FFF3E6", color = "#E87500"];
+    WSUM [label = "weighted sum of V\n64 dims per head", fillcolor = "#FFF3E6", color = "#E87500"];
+  }
+
+  subgraph cluster_out {
+    label = "5. output: up and onward (cache now holds 4 rows)";
+    fontsize = 15;
+    style = "rounded,filled";
+    fillcolor = "#F3E8FD";
+    color = "#9334E6";
+    margin = 14;
+    CAT [label = "concat 8 heads\n[512]", fillcolor = "#F3E8FD", color = "#9334E6"];
+    WO [label = "W_O [1024 x 512]\nproject back up", fillcolor = "#F3E8FD", color = "#9334E6"];
+    OUT [label = "h'_4 [1024]\nnext layer repeats\nsteps 1-4", fillcolor = "#F3E8FD", color = "#9334E6"];
+  }
+
+  { rank = same; DKV; WKR; WDQ; }
+  { rank = same; CKV; KRN; CQ; }
+  { rank = same; CTAB; KRTAB; GONE; }
+  { rank = same; QC; QR; }
+  { rank = same; UK; UV; }
+  edge [style = invis];
+  DKV -> WKR -> WDQ;
+  CKV -> KRN -> CQ;
+  CTAB -> KRTAB -> GONE;
+  QC -> QR;
+  UK -> UV;
+  CAT -> WO -> OUT;
+  edge [style = solid];
+
+  H -> DKV;
+  H -> WKR;
+  H -> WDQ;
+  DKV -> CKV [color = "#E87500", penwidth = 2.5];
+  WKR -> KRN [color = "#E87500", penwidth = 2.5];
+  WDQ -> CQ [color = "#1A73E8"];
+  CKV -> CTAB [xlabel = "append row 4", color = "#188038", penwidth = 2.5];
+  KRN -> KRTAB [color = "#188038", penwidth = 2.5];
+  CQ -> GONE [xlabel = "discarded", style = dashed, color = "#5F6368", penwidth = 2];
+  CQ -> QC [color = "#1A73E8"];
+  CQ -> QR [color = "#1A73E8"];
+  CTAB -> UK [color = "#E87500", penwidth = 2.5];
+  CTAB -> UV [color = "#E87500", penwidth = 2.5];
+  KRTAB -> SCO [xlabel = "shared key", color = "#E87500", penwidth = 2.5];
+  QC -> SCO [color = "#E87500"];
+  QR -> SCO [color = "#E87500"];
+  UK -> SCO [color = "#E87500"];
+  UV -> WSUM [color = "#E87500"];
+  SCO -> WSUM [xlabel = "weights", color = "#E87500", penwidth = 2.5];
+  WSUM -> CAT [color = "#9334E6", penwidth = 2.5];
+  CAT -> WO [color = "#9334E6"];
+  WO -> OUT [color = "#9334E6"];
+}

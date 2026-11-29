@@ -1,0 +1,42 @@
+// 03a — Per-token projection flow, demo dims (Graphviz source).
+// Render: dot -Tsvg mla-projection.dot -o ../rendered/mla-projection.svg
+// Orange = key/value path (what the inference cache stores).
+// Blue = query path (saves training activation memory).
+
+digraph mla_projection {
+  fontname = "Arial";
+  label = "demo dims: d = 1024, 8 heads of dh = 128";
+  labelloc = t;
+  fontsize = 15;
+  rankdir = LR;
+  splines = ortho;
+  concentrate = false;
+  nodesep = 0.55;
+  ranksep = 0.9;
+  pad = 0.4;
+  node [shape = box, style = "rounded,filled", fontname = "Arial", fontsize = 13];
+  edge [penwidth = 2, arrowsize = 0.9, fontname = "Arial", fontsize = 11];
+
+  H [label = "h_t [1024]\nhidden state, one token", fillcolor = "#F1F3F4", color = "#5F6368"];
+  DKV [label = "W_DKV [256 x 1024]\nDOWN-project to latent", fillcolor = "#FFF3E6", color = "#E87500"];
+  C [label = "c_KV [256]\ncompressed latent\nCACHED, not K and V", fillcolor = "#FFF3E6", color = "#E87500", penwidth = 3];
+  UK [label = "W_UK [1024 x 256]\nUP-project keys", fillcolor = "#FFF3E6", color = "#E87500"];
+  UV [label = "W_UV [1024 x 256]\nUP-project values", fillcolor = "#FFF3E6", color = "#E87500"];
+  KC [label = "k_C [1024]\n8 heads x 128 keys", fillcolor = "#FFF3E6", color = "#E87500"];
+  VC [label = "v_C [1024]\n8 heads x 128 values", fillcolor = "#FFF3E6", color = "#E87500"];
+  DQ [label = "W_DQ [512 x 1024]\nquery DOWN-project", fillcolor = "#E8F0FE", color = "#1A73E8"];
+  CQ [label = "c_Q [512]\ncompressed query", fillcolor = "#E8F0FE", color = "#1A73E8"];
+  UQ [label = "W_UQ [1024 x 512]\nquery UP-project", fillcolor = "#E8F0FE", color = "#1A73E8"];
+  QC [label = "q_C [1024]\n8 heads x 128 queries", fillcolor = "#E8F0FE", color = "#1A73E8"];
+
+  H -> DKV [color = "#E87500", penwidth = 2.5];
+  DKV -> C [color = "#E87500", penwidth = 2.5];
+  C -> UK [color = "#E87500", penwidth = 2.5];
+  C -> UV [color = "#E87500", penwidth = 2.5];
+  UK -> KC [color = "#E87500"];
+  UV -> VC [color = "#E87500"];
+  H -> DQ [color = "#1A73E8", penwidth = 2.5];
+  DQ -> CQ [color = "#1A73E8", penwidth = 2.5];
+  CQ -> UQ [color = "#1A73E8", penwidth = 2.5];
+  UQ -> QC [color = "#1A73E8"];
+}

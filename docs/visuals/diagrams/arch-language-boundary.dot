@@ -1,0 +1,50 @@
+// 01a — Language boundary: who does what (Graphviz source).
+// Render: dot -Tsvg arch-language-boundary.dot -o ../rendered/arch-language-boundary.svg
+
+digraph arch_boundary {
+  fontname = "Arial";
+  rankdir = LR;
+  splines = ortho;
+  concentrate = false;
+  nodesep = 0.6;
+  ranksep = 1.0;
+  pad = 0.4;
+  node [shape = box, style = "rounded,filled", fontname = "Arial", fontsize = 13];
+  edge [penwidth = 2, arrowsize = 0.9, fontname = "Arial", fontsize = 11];
+
+  subgraph cluster_py {
+    label = "Python: orchestration (readable, ecosystem)";
+    fontsize = 16;
+    style = "rounded,filled";
+    fillcolor = "#E8F0FE";
+    color = "#1A73E8";
+    margin = 16;
+    CFG [label = "config.py\nMlaConfig / YarnConfig", fillcolor = "#E8F0FE", color = "#1A73E8"];
+    CACHE [label = "cache.py\nLatentKVCache", fillcolor = "#E8F0FE", color = "#1A73E8"];
+    ENG [label = "engine.py\nMlaEngine prefill + step", fillcolor = "#E8F0FE", color = "#1A73E8"];
+    SRV [label = "server.py\nFastAPI routes", fillcolor = "#E8F0FE", color = "#1A73E8"];
+    CLI [label = "client.py\nhttpx wrapper", fillcolor = "#E8F0FE", color = "#1A73E8"];
+    ROPEPY [label = "rope.py\nNumPy reference", fillcolor = "#E8F0FE", color = "#1A73E8"];
+    BENCH [label = "bench/memory_bench.py\nMHA vs MLA proof", fillcolor = "#E8F0FE", color = "#1A73E8"];
+  }
+
+  subgraph cluster_rs {
+    label = "Rust: hot math (fast, compiled)";
+    fontsize = 16;
+    style = "rounded,filled";
+    fillcolor = "#FFF3E6";
+    color = "#E87500";
+    margin = 16;
+    CORE [label = "_core extension\ndown/up-project, rope,\nyarn, sdpa step", fillcolor = "#FFF3E6", color = "#E87500"];
+  }
+
+  CFG -> CACHE [color = "#1A73E8"];
+  CFG -> ENG [color = "#1A73E8"];
+  CACHE -> ENG [color = "#1A73E8"];
+  ENG -> SRV [color = "#1A73E8"];
+  SRV -> CLI [xlabel = "HTTP", color = "#1A73E8", dir = both];
+  ENG -> BENCH [color = "#1A73E8"];
+  CACHE -> BENCH [color = "#1A73E8"];
+  ENG -> CORE [xlabel = "few big calls down,\nnumpy arrays back", color = "#E87500", penwidth = 2.5, dir = both];
+  ROPEPY -> CORE [xlabel = "parity target\ntests assert equal", style = dashed, color = "#188038", penwidth = 2];
+}

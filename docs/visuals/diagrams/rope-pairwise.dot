@@ -1,0 +1,24 @@
+// 04c — Pairwise rotation: what apply_rope does to 64 dims (Graphviz source).
+// Render: dot -Tsvg rope-pairwise.dot -o ../rendered/rope-pairwise.svg
+
+digraph rope_pair {
+  fontname = "Arial";
+  label = "64 dims = 32 rotating pairs; rotation preserves vector length";
+  labelloc = t;
+  fontsize = 15;
+  rankdir = LR;
+  splines = ortho;
+  concentrate = false;
+  nodesep = 0.7;
+  ranksep = 1.0;
+  pad = 0.4;
+  node [shape = box, style = "rounded,filled", fontname = "Arial", fontsize = 13, fillcolor = "#E8F0FE", color = "#1A73E8"];
+  edge [penwidth = 2.5, arrowsize = 0.9, color = "#1A73E8", fontname = "Arial", fontsize = 11];
+
+  X [label = "x = [x0 x1 | x2 x3 | ... | x62 x63]"];
+  A [label = "angles = pos x inv_freq\n[a0 a1 ... a31]"];
+  R [label = "x' where pair i:\nx'_2i = x_2i cos(ai) - x_2i+1 sin(ai)\nx'_2i+1 = x_2i sin(ai) + x_2i+1 cos(ai)"];
+
+  X -> R;
+  A -> R;
+}

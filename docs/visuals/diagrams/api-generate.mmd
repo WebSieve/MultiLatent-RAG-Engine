@@ -1,0 +1,19 @@
+sequenceDiagram
+    box rgb(241,243,244) HTTP
+    participant Client as EngineClient (httpx)
+    participant API as FastAPI server
+    end
+    box rgb(232,240,254) Compute
+    participant Engine as MlaEngine
+    participant Cache as LatentKVCache
+    end
+
+    Client->>API: POST /generate {prompt_ids, max_new_tokens, s, temp}
+    API->>Engine: prefill(prompt_ids)
+    Engine->>Cache: fill T prompt rows
+    loop until max tokens or stop id
+        API->>Engine: step()
+        Engine->>Cache: append 1 row
+    end
+    Engine-->>API: completion_ids + stats
+    API-->>Client: {completion_ids, cache_bytes, tokens_per_s}

@@ -1,0 +1,15 @@
+sequenceDiagram
+    box rgb(232,240,254) Python
+    participant Driver as engine.prefill(prompt_ids)
+    participant Cache as LatentKVCache
+    end
+    box rgb(255,243,230) Rust
+    participant Rust as _core (Rust)
+    end
+
+    loop for each prompt token t at position p
+        Driver->>Rust: down_project(h_t) → c_KV [256]
+        Driver->>Rust: W_KR path + apply_rope(p) → k_R [64]
+        Driver->>Cache: append(c_KV, k_R)
+    end
+    Cache-->>Driver: cache holds T rows<br/>[T x 256] + [T x 64]

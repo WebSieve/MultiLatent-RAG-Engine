@@ -1,0 +1,25 @@
+// 05a — Per-dimension YaRN quantities (Graphviz source).
+// Render: dot -Tsvg yarn-pipeline.dot -o ../rendered/yarn-pipeline.svg
+
+digraph yarn_pipe {
+  fontname = "Arial";
+  label = "dh_R = 64 gives 32 frequency pairs";
+  labelloc = t;
+  fontsize = 15;
+  rankdir = LR;
+  splines = ortho;
+  concentrate = false;
+  nodesep = 0.6;
+  ranksep = 1.0;
+  pad = 0.4;
+  node [shape = box, style = "rounded,filled", fontname = "Arial", fontsize = 13, fillcolor = "#F3E8FD", color = "#9334E6"];
+  edge [penwidth = 2.5, arrowsize = 0.9, color = "#9334E6", fontname = "Arial", fontsize = 11];
+
+  TH [label=< <FONT FACE="Arial" POINT-SIZE="13">θ<SUB>d</SUB> = base<SUP>-2d/64</SUP><BR/>d = 0..31, high to low freq</FONT> >];
+  LAM [label=< <FONT FACE="Arial" POINT-SIZE="13">λ<SUB>d</SUB> = 2π / θ<SUB>d</SUB><BR/>wavelength in tokens</FONT> >];
+  RTO [label=< <FONT FACE="Arial" POINT-SIZE="13">r(d) = L / λ<SUB>d</SUB><BR/>rotations inside<BR/>original context</FONT> >];
+  GAM [label=< <FONT FACE="Arial" POINT-SIZE="13">γ(r):<BR/>r &lt; 1 → 0 (interpolate)<BR/>r &gt; 32 → 1 (leave alone)<BR/>else (r−1)/31 (blend)</FONT> >];
+  HFR [label=< <FONT FACE="Arial" POINT-SIZE="13">h(θ<SUB>d</SUB>) =<BR/>(1−γ) θ<SUB>d</SUB>/s + γ θ<SUB>d</SUB></FONT> >];
+
+  TH -> LAM -> RTO -> GAM -> HFR;
+}

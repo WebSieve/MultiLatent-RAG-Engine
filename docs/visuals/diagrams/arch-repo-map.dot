@@ -1,0 +1,34 @@
+// 01b — Repository map (Graphviz source).
+// Render: dot -Tsvg arch-repo-map.dot -o ../rendered/arch-repo-map.svg
+
+digraph arch_repo {
+  fontname = "Arial";
+  rankdir = TB;
+  splines = ortho;
+  concentrate = false;
+  nodesep = 0.6;
+  ranksep = 0.9;
+  pad = 0.4;
+  node [shape = box, style = "rounded,filled", fontname = "Arial", fontsize = 13, fillcolor = "#F1F3F4", color = "#5F6368"];
+  edge [penwidth = 2, arrowsize = 0.9, color = "#5F6368", fontname = "Arial", fontsize = 11];
+
+  ROOT [label = "repo root\nCargo.toml, pyproject.toml, Makefile", fillcolor = "#F3E8FD", color = "#9334E6"];
+  CRATE [label = "crates/multilatent_core\nCargo.toml, src/lib.rs", fillcolor = "#FFF3E6", color = "#E87500"];
+  PKG [label = "src/multilatent_rag_engine\nconfig, rope, cache, engine,\nserver, client, bench", fillcolor = "#E8F0FE", color = "#1A73E8"];
+  TESTS [label = "tests\nmla_math, yarn_ramp,\ncache, api"];
+  SCRIPTS [label = "scripts/verify_memory.py"];
+  DOCS [label = "docs/visuals\nguides + diagrams"];
+  WHEEL [label = "target/wheels/*.whl\n_core.so + .py files", fillcolor = "#F3E8FD", color = "#9334E6"];
+
+  { rank = same; CRATE; PKG; TESTS; SCRIPTS; DOCS; }
+  edge [style = invis];
+  CRATE -> PKG -> TESTS -> SCRIPTS -> DOCS;
+  edge [style = solid];
+  ROOT -> CRATE;
+  ROOT -> PKG;
+  ROOT -> TESTS;
+  ROOT -> SCRIPTS;
+  ROOT -> DOCS;
+  CRATE -> WHEEL [xlabel = "maturin build", color = "#9334E6", penwidth = 2.5];
+  WHEEL -> PKG [xlabel = "extract _core.so", style = dashed, color = "#9334E6", penwidth = 2];
+}

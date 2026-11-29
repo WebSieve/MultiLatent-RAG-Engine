@@ -1,0 +1,50 @@
+// 03c — Weight absorption: naive vs absorbed decode (Graphviz source).
+// Render: dot -Tsvg mla-absorption.dot -o ../rendered/mla-absorption.svg
+// Gray = naive (cache-size dependent). Green = absorbed (history stays latent).
+
+digraph mla_absorb {
+  fontname = "Arial";
+  rankdir = LR;
+  splines = ortho;
+  concentrate = false;
+  nodesep = 0.6;
+  ranksep = 1.0;
+  pad = 0.4;
+  node [shape = box, style = "rounded,filled", fontname = "Arial", fontsize = 13];
+  edge [penwidth = 2, arrowsize = 0.9, fontname = "Arial", fontsize = 11];
+
+  subgraph cluster_naive {
+    label = "naive: cache-size dependent";
+    fontsize = 16;
+    style = "rounded,filled";
+    fillcolor = "#F1F3F4";
+    color = "#5F6368";
+    margin = 16;
+    Q1 [label = "q_l [dc_prime]", fillcolor = "#F1F3F4", color = "#5F6368"];
+    U1 [label = "x W_UQ -> [1024]", fillcolor = "#F1F3F4", color = "#5F6368"];
+    H1 [label = "history c_KV [T x dc]", fillcolor = "#F1F3F4", color = "#5F6368"];
+    U2 [label = "x W_UK -> full K [T x 1024]", fillcolor = "#F1F3F4", color = "#5F6368"];
+    S1 [label = "scores = q K^T", fillcolor = "#F1F3F4", color = "#5F6368"];
+  }
+
+  subgraph cluster_abs {
+    label = "absorbed: history stays latent";
+    fontsize = 16;
+    style = "rounded,filled";
+    fillcolor = "#E6F4EA";
+    color = "#188038";
+    margin = 16;
+    Q2 [label = "q_l [dc_prime]", fillcolor = "#E6F4EA", color = "#188038"];
+    A1 [label = "x (W_UQ W_UK^T)\nprecomputed [dc_prime x dc]", fillcolor = "#E6F4EA", color = "#188038"];
+    S2 [label = "scores in latent space\nagainst cached c_KV", fillcolor = "#E6F4EA", color = "#188038"];
+    H2 [label = "history c_KV [T x dc]\nnever up-projected", fillcolor = "#E6F4EA", color = "#188038"];
+  }
+
+  Q1 -> U1 [color = "#5F6368"];
+  H1 -> U2 [color = "#5F6368"];
+  U1 -> S1 [color = "#5F6368"];
+  U2 -> S1 [color = "#5F6368"];
+  Q2 -> A1 [color = "#188038", penwidth = 2.5];
+  A1 -> S2 [color = "#188038", penwidth = 2.5];
+  H2 -> S2 [color = "#188038", penwidth = 2.5];
+}

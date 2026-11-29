@@ -1,0 +1,22 @@
+// 02a — The full chain behind `make develop` (Graphviz source).
+// Render: dot -Tsvg build-chain.dot -o ../rendered/build-chain.svg
+
+digraph build_chain {
+  fontname = "Arial";
+  rankdir = LR;
+  splines = ortho;
+  concentrate = false;
+  nodesep = 0.7;
+  ranksep = 1.0;
+  pad = 0.4;
+  node [shape = box, style = "rounded,filled", fontname = "Arial", fontsize = 13, fillcolor = "#F3E8FD", color = "#9334E6"];
+  edge [penwidth = 2.5, arrowsize = 0.9, color = "#9334E6", fontname = "Arial", fontsize = 11];
+
+  EDIT [label = "you edit\ncrates/.../src/lib.rs"];
+  BUILD [label = "maturin build\ncargo compiles cdylib\n+ bundles .py files"];
+  WHEEL2 [label = "target/wheels\nmultilatent_rag_engine-*.whl\n(a zip: _core.so + .py)"];
+  EXTRACT [label = "extract step\nunzip _core.so\ninto src/multilatent_rag_engine/"];
+  IMPORT [label = "import check\nmultilatent_rag_engine._core", fillcolor = "#E6F4EA", color = "#188038"];
+
+  EDIT -> BUILD -> WHEEL2 -> EXTRACT -> IMPORT;
+}

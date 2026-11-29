@@ -1,0 +1,22 @@
+sequenceDiagram
+    participant You
+    box rgb(243,232,253) Build tools
+    participant Maturin as maturin
+    participant Wheel as target/wheels/*.whl
+    end
+    box rgb(255,243,230) Rust toolchain
+    participant Cargo as cargo / rustc
+    end
+    box rgb(232,240,254) Python side
+    participant Src as src/multilatent_rag_engine/
+    participant Venv as .venv interpreter (3.12)
+    end
+
+    You->>Maturin: make develop
+    Maturin->>Maturin: read pyproject [tool.maturin]<br/>(python-source=src, module=..._core)
+    Maturin->>Cargo: compile crates/multilatent_core
+    Cargo-->>Maturin: _core.so (cdylib, PyO3 bindings)
+    Maturin->>Wheel: zip _core.so + src/*.py
+    Maturin->>Src: unzip _core.so only (Makefile step)
+    Maturin->>Venv: import multilatent_rag_engine._core
+    Venv-->>You: "core ok"

@@ -1,0 +1,37 @@
+// 03b — What gets cached: MHA vs MLA, per token per layer (Graphviz source).
+// Render: dot -Tsvg mla-cache-compare.dot -o ../rendered/mla-cache-compare.svg
+
+digraph mla_cache {
+  fontname = "Arial";
+  rankdir = LR;
+  splines = ortho;
+  concentrate = false;
+  nodesep = 0.7;
+  ranksep = 1.0;
+  pad = 0.4;
+  node [shape = box, style = "rounded,filled", fontname = "Arial", fontsize = 13];
+
+  subgraph cluster_mha {
+    label = "MHA cache, per token per layer: 2048 floats = 8192 bytes";
+    fontsize = 16;
+    style = "rounded,filled";
+    fillcolor = "#F1F3F4";
+    color = "#5F6368";
+    margin = 16;
+    MK [label = "K [8 x 128]\n1024 floats", fillcolor = "#F1F3F4", color = "#5F6368"];
+    MV [label = "V [8 x 128]\n1024 floats", fillcolor = "#F1F3F4", color = "#5F6368"];
+  }
+
+  subgraph cluster_mla {
+    label = "MLA cache, per token per layer: 320 floats = 1280 bytes (6.4x)";
+    fontsize = 16;
+    style = "rounded,filled";
+    fillcolor = "#E6F4EA";
+    color = "#188038";
+    margin = 16;
+    MC [label = "c_KV [256]\n256 floats", fillcolor = "#E6F4EA", color = "#188038"];
+    MR [label = "k_R [64]\n64 floats (RoPE side-channel)", fillcolor = "#E6F4EA", color = "#188038"];
+  }
+
+  MK -> MC [style = invis];
+}

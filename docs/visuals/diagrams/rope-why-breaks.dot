@@ -1,0 +1,44 @@
+// 04a — Why naive RoPE breaks under MLA (Graphviz source).
+// Render: dot -Tsvg rope-why-breaks.dot -o ../rendered/rope-why-breaks.svg
+// Green = rotations survive. Red = rotations scrambled.
+
+digraph rope_breaks {
+  fontname = "Arial";
+  rankdir = LR;
+  splines = ortho;
+  concentrate = false;
+  nodesep = 0.6;
+  ranksep = 1.0;
+  pad = 0.4;
+  node [shape = box, style = "rounded,filled", fontname = "Arial", fontsize = 13];
+  edge [penwidth = 2, arrowsize = 0.9, fontname = "Arial", fontsize = 11];
+
+  subgraph cluster_ok {
+    label = "standard attention: rotations survive";
+    fontsize = 16;
+    style = "rounded,filled";
+    fillcolor = "#E6F4EA";
+    color = "#188038";
+    margin = 16;
+    R1 [label = "keys in head space", fillcolor = "#E6F4EA", color = "#188038"];
+    R2 [label = "RoPE rotates pairs", fillcolor = "#E6F4EA", color = "#188038"];
+    R3 [label = "relative angles intact", fillcolor = "#E6F4EA", color = "#188038"];
+  }
+
+  subgraph cluster_bad {
+    label = "naive MLA + RoPE: rotations scrambled";
+    fontsize = 16;
+    style = "rounded,filled";
+    fillcolor = "#FCE8E6";
+    color = "#D93025";
+    margin = 16;
+    B1 [label = "c_KV latent [256]", fillcolor = "#FCE8E6", color = "#D93025"];
+    B2 [label = "W_UK up-projection\n(arbitrary matrix,\nNOT a rotation)", fillcolor = "#FCE8E6", color = "#D93025"];
+    B3 [label = "RoPE AFTER up-projection\nangles distorted", fillcolor = "#FCE8E6", color = "#D93025"];
+  }
+
+  R1 -> R2 [color = "#188038", penwidth = 2.5];
+  R2 -> R3 [color = "#188038", penwidth = 2.5];
+  B1 -> B2 [color = "#D93025", penwidth = 2.5];
+  B2 -> B3 [color = "#D93025", penwidth = 2.5];
+}

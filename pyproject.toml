@@ -1,0 +1,56 @@
+[project]
+name = "multilatent-rag-engine"
+version = "0.1.0"
+description = "MultiLatent-RAG-Engine: MLA low-rank KV compression + YaRN-scaled RoPE, Rust core (PyO3) with Python orchestration"
+readme = "README.md"
+authors = [
+    { name = "Sahil Murmu", email = "msahil2603@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "numpy>=1.26",
+    "pydantic>=2.0",
+    "httpx>=0.27",
+    # Declared for reproducible environments. NOTE: the local venv carries an
+    # out-of-band XPU build (torch 2.14.0+xpu); `uv sync` installs the PyPI
+    # wheel instead, which satisfies the same API but re-downloads ~2 GB.
+    "torch>=2.14",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "maturin>=1.7",
+]
+
+[project.scripts]
+multilatent-rag-engine = "multilatent_rag_engine:main"
+
+[build-system]
+requires = ["maturin>=1.7,<2.0"]
+build-backend = "maturin"
+
+[tool.maturin]
+bindings = "pyo3"
+python-source = "src"
+module-name = "multilatent_rag_engine._core"
+manifest-path = "crates/multilatent_core/Cargo.toml"
+features = ["pyo3/extension-module"]
+# maturin develop needs an interpreter; release wheels built with:
+#   maturin build --release
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+filterwarnings = [
+    # Third-party: fastapi's testclient re-exports starlette's, which warns
+    # about httpx. Not fixable from our code; ignore exactly this message,
+    # any category (StarletteDeprecationWarning is not a DeprecationWarning).
+    "ignore:Using `httpx` with `starlette.testclient` is deprecated",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"

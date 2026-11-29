@@ -1,0 +1,21 @@
+sequenceDiagram
+    box rgb(232,240,254) Python
+    participant Step as engine.step()
+    participant Cache as LatentKVCache
+    participant Sample as sampler (Python)
+    end
+    box rgb(255,243,230) Rust
+    participant Rust as _core (Rust)
+    end
+
+    Step->>Rust: down_project(h_new) → c_KV [256]
+    Step->>Rust: decoupled q_R + apply_rope(pos=T) → q_R
+    Step->>Rust: up-project q_C from c_Q
+    Step->>Cache: read history (c_KV [T x 256], k_R [T x 64])
+    Cache-->>Step: history views (no copy ideally)
+    Step->>Rust: sdpa_decode_step(q, K_hist, V_hist) → logits
+    Rust-->>Step: logits [vocab]
+    Step->>Sample: temperature + top-p → next token id
+    Sample-->>Step: token id
+    Step->>Cache: append new (c_KV, k_R)
+    Step-->>Step: T += 1, repeat or stop

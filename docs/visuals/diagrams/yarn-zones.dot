@@ -1,0 +1,52 @@
+// 05b — The three YaRN frequency zones, alpha=1 beta=32 (Graphviz source).
+// Render: dot -Tsvg yarn-zones.dot -o ../rendered/yarn-zones.svg
+// Blue = interpolate fully. Purple = blend. Green = leave alone.
+
+digraph yarn_zones {
+  fontname = "Arial";
+  rankdir = LR;
+  splines = ortho;
+  concentrate = false;
+  nodesep = 0.6;
+  ranksep = 1.0;
+  pad = 0.4;
+  node [shape = box, style = "rounded,filled", fontname = "Arial", fontsize = 13];
+  edge [penwidth = 2, arrowsize = 0.9, fontname = "Arial", fontsize = 11];
+
+  subgraph cluster_low {
+    label = "low freq (large d): wavelength λ >> L";
+    fontsize = 15;
+    style = "rounded,filled";
+    fillcolor = "#E8F0FE";
+    color = "#1A73E8";
+    margin = 14;
+    L1 [label = "r < 1\nnever completes a rotation\nabsolute position info", fillcolor = "#E8F0FE", color = "#1A73E8"];
+    L2 [label = "divide by s (PI-style)\nγ = 0", fillcolor = "#E8F0FE", color = "#1A73E8"];
+  }
+
+  subgraph cluster_mid {
+    label = "mid freq: wavelength λ near L";
+    fontsize = 15;
+    style = "rounded,filled";
+    fillcolor = "#F3E8FD";
+    color = "#9334E6";
+    margin = 14;
+    M1 [label = "1 ≤ r ≤ 32", fillcolor = "#F3E8FD", color = "#9334E6"];
+    M2 [label = "linear blend\nγ = (r−1)/31", fillcolor = "#F3E8FD", color = "#9334E6"];
+  }
+
+  subgraph cluster_high {
+    label = "high freq (small d): wavelength λ << L";
+    fontsize = 15;
+    style = "rounded,filled";
+    fillcolor = "#E6F4EA";
+    color = "#188038";
+    margin = 14;
+    H1 [label = "r > 32\nmany rotations\nrelative/local info", fillcolor = "#E6F4EA", color = "#188038"];
+    H2 [label = "leave alone\nγ = 1", fillcolor = "#E6F4EA", color = "#188038"];
+  }
+
+  L1 -> L2 [color = "#1A73E8", penwidth = 2.5];
+  M1 -> M2 [color = "#9334E6", penwidth = 2.5];
+  H1 -> H2 [color = "#188038", penwidth = 2.5];
+}

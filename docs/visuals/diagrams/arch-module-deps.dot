@@ -1,0 +1,36 @@
+// 01c — Module dependency graph, import direction (Graphviz source).
+// Render: dot -Tsvg arch-module-deps.dot -o ../rendered/arch-module-deps.svg
+// Acyclic by design: config.py and rope.py import nothing from the package.
+
+digraph arch_deps {
+  fontname = "Arial";
+  rankdir = TB;
+  splines = ortho;
+  concentrate = false;
+  nodesep = 0.6;
+  ranksep = 0.85;
+  pad = 0.4;
+  node [shape = box, style = "rounded,filled", fontname = "Arial", fontsize = 13];
+  edge [penwidth = 2, arrowsize = 0.9, color = "#1A73E8", fontname = "Arial", fontsize = 11];
+
+  CORE2 [label = "multilatent_rag_engine._core\n(compiled Rust)", fillcolor = "#FFF3E6", color = "#E87500"];
+  LOADER [label = "core_loader.py\nimports _core", fillcolor = "#E8F0FE", color = "#1A73E8"];
+  CONFIG [label = "config.py\nno package imports", fillcolor = "#E8F0FE", color = "#1A73E8"];
+  ROPY [label = "rope.py\nnumpy only", fillcolor = "#E8F0FE", color = "#1A73E8"];
+  CACHE2 [label = "cache.py\nimports config", fillcolor = "#E8F0FE", color = "#1A73E8"];
+  ENGN [label = "engine.py\nimports config, cache,\nrope, core_loader", fillcolor = "#E8F0FE", color = "#1A73E8"];
+  SERV [label = "server.py\nimports engine, config", fillcolor = "#E8F0FE", color = "#1A73E8"];
+  CLNT [label = "client.py\nhttpx only, talks HTTP", fillcolor = "#E8F0FE", color = "#1A73E8"];
+  BNCH [label = "bench/memory_bench.py\nimports engine, cache", fillcolor = "#E8F0FE", color = "#1A73E8"];
+
+  CORE2 -> LOADER [color = "#E87500", penwidth = 2.5];
+  LOADER -> ENGN;
+  CONFIG -> CACHE2;
+  CONFIG -> ENGN;
+  ROPY -> ENGN;
+  CACHE2 -> ENGN [penwidth = 2.5];
+  ENGN -> SERV;
+  ENGN -> BNCH;
+  CACHE2 -> BNCH;
+  SERV -> CLNT [xlabel = "HTTP", style = dashed, color = "#5F6368", penwidth = 2];
+}

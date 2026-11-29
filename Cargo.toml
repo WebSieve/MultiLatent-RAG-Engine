@@ -1,0 +1,3 @@
+[workspace]
+members = ["crates/multilatent_core"]
+resolver = "2"
